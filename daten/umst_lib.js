@@ -19,7 +19,8 @@ U.ausShop = function (job, alt, shop) {
   const sch = rows.filter(r => /^Belastungsschild gemäß Norm für Ständer mit/.test(r[1])); if (sch.length !== 1) throw 'Shop Schild ' + sch.length;
   const block = rows.filter(r => /^(Traverse|Einlagegitter|Holzauflage|Sicherungsprofil)/.test(r[1])).map(([n, t]) => {
     if (/^Traverse/.test(t)) { t = t.replace(/^Traverse (?:P\d+(?:\/P\d+)* )/, 'Traverse '); if (!/inkl\. Aushängesicherung$/.test(t)) t += ' - inkl. Aushängesicherung'; }
-    return n + 'x ' + t; });
+    return n + 'x ' + t; })
+    .map((t, i) => [/x Traverse/.test(t) ? 0 : /x Sicherungsprofil/.test(t) ? 2 : 1, i, t]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(a => a[2]);   // Reihenfolge wie bisher im Text
   const lt = (shop.t.match(/^([\d.]+m) /) || [])[1]; if (!lt) throw 'Shop Titel';
   return { alt, neu: job.neu, art: job.art, lt, h: m[1], st: sp[0][0] / 2, fl: m[2], block, schild: sch[0][1], liste: parseFloat(shop.p), quelle: 'shop' };
 };
